@@ -49,6 +49,8 @@
 //          faster for T).
 // Any primitive may carry `then: [primitive, ...]`, run right after it with the same aim, `delay`
 // (s before it happens) and `repeat {n, every}` (happens n times, every s apart).
+// `schg` on a super (or its shots, then-lobs, area, turret shot) = share of the next super gained per enemy
+// brawler it hits (the original's "Super charges Super", from its wiki values).
 // `chg` on a main attack (or its split/area/pet) = share of the super gained per enemy brawler hit
 // (gchg: a gadget shot that charges the super too).
 // Gadgets: 3 uses per match, `cd` s apart; `req: 'deploy'` needs the brawler's unit on the field
@@ -80,7 +82,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Big Bang', text: 'A wide blast of 9 shells that knocks enemies back and smashes walls.',
-      t: 'shot', n: 9, spread: 0.785, dmg: 320, range: 7.67, spd: 13.77, r: 0.22, kb: 1.6, breaks: true,
+      t: 'shot', n: 9, spread: 0.785, dmg: 320, range: 7.67, spd: 13.77, r: 0.22, kb: 1.6, breaks: true, schg: 0.048,
     },
     gadgets: [
       { name: 'Quick Step', text: 'Dashes 2.67 tiles and fully reloads.', cd: 16, t: 'dash', dist: 2.67, spd: 8, then: [{ t: 'buff', what: 'ammo', v: 3 }] },
@@ -101,7 +103,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Bullet Storm', text: 'A long burst of 12 big bullets that pierce enemies; each destroys the wall it hits.',
-      t: 'shot', n: 12, burst: 0.117, jit: 0.165, dmg: 320, range: 11, spd: 16.3, r: 0.335, pierce: true, breaks: true,
+      t: 'shot', n: 12, burst: 0.117, jit: 0.165, dmg: 320, range: 11, spd: 16.3, r: 0.335, pierce: true, breaks: true, schg: 0.0695,
     },
     gadgets: [
       { name: 'Speedloader', text: 'Fires 2 quick long-range shots that slow enemies for half a second.', cd: 15, t: 'shot', n: 2, burst: 0.1, jit: 0.165, dmg: 320, range: 11, spd: 16.3, r: 0.165, slow: { T: 0.5, f: 0.3 } },
@@ -122,7 +124,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Big Drop', text: 'Leaps to a spot (5.3 tiles a second, untouchable) and slams down, knocking enemies back and breaking walls.',
-      t: 'leap', range: 9, lspd: 5.33, r: 1.7, dmg: 960, kb: 2.6, breaks: true,
+      t: 'leap', range: 9, lspd: 5.33, r: 1.7, dmg: 960, kb: 2.6, breaks: true, schg: 0.252,
     },
     gadgets: [
       { name: 'Body Slam', text: 'Dashes 2.67 tiles and throws everyone he runs into 2 tiles behind him.', cd: 15, t: 'dash', dist: 2.67, spd: 12, w: 0.5, throwBack: 2 },
@@ -165,7 +167,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Big Barrel', text: 'A huge barrel bomb that blows up 1.7 seconds after the throw, knocking enemies back and destroying walls.',
-      t: 'lob', T: 1.38, fuse: 1.7, range: 7.33, dmg: 2200, blast: 2.67, kb: 3, breaks: true, r: 0.35,
+      t: 'lob', T: 1.38, fuse: 1.7, range: 7.33, dmg: 2200, blast: 2.67, kb: 3, breaks: true, r: 0.35, schg: 0.5005,
     },
     gadgets: [
       { name: 'Spin Cycle', text: 'Spins 20% faster for 2 seconds, tossing 20 sticks in a widening spiral (75% stronger). No attacks meanwhile.', cd: 12, t: 'buff', what: 'speed', f: 0.2, T: 2,
@@ -208,7 +210,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Last Call', text: 'Throws 5 bottles in a fan, 0.2 s apart, setting a whole area ablaze (standing in several burns once).',
-      t: 'lob', n: 5, burst: 0.2, spread: 0.55, T: 1.0, range: 9.33, r: 0.2, dmg: 0, area: { r: 1.15, T: 3.9, dps: 800, nostack: true },
+      t: 'lob', n: 5, burst: 0.2, spread: 0.55, T: 1.0, range: 9.33, r: 0.2, dmg: 0, area: { r: 1.15, T: 3.9, dps: 800, nostack: true }, schg: 0.148,
     },
     gadgets: [
       { name: 'Syrup', text: 'Drops a big sticky puddle that slows enemies by half for 4 seconds.', cd: 18, t: 'area', at: 'self', r: 3.33, T: 4, slow: 0.53 },
@@ -230,7 +232,7 @@ const BRAWLERS = {
     sup: {
       name: 'Turret', text: 'Builds a turret that rapidly shoots the nearest enemy within 9 tiles.',
       t: 'deploy', unit: 'turret', dk: 'gizmo.turret', range: 5, rad: 0.5, hp: 3600, aggro: 9, rate: 0.3,
-      shot: { pk: 'gizmo.turret', dmg: 300, range: 9, spd: 11.6, r: 0.13, spread: 0.262 },
+      shot: { pk: 'gizmo.turret', dmg: 300, range: 9, spd: 11.6, r: 0.13, spread: 0.262, schg: 0.0625 },
     },
     gadgets: [
       { name: 'Static Field', text: 'The turret slows enemies within 4.33 tiles for 3 seconds.', cd: 15, req: 'deploy', reqR: 12, t: 'pulse', at: 'unit', r: 4.33, slow: { T: 3, f: 0.47 } },
@@ -251,7 +253,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Thunder Spray', text: 'A long burst of 12 bolts that pierce enemies and bounce off walls.',
-      t: 'shot', n: 12, burst: 0.104, spread: 0.157, dmg: 360, range: 13.33, spd: 16.3, r: 0.335, pierce: true, ricochet: true, gain: 1.67,
+      t: 'shot', n: 12, burst: 0.104, spread: 0.157, dmg: 360, range: 13.33, spd: 16.3, r: 0.335, pierce: true, ricochet: true, gain: 1.67, schg: 0.0945,
     },
     gadgets: [
       { name: 'Bolt Box', text: 'Places a box with 2000 health that gives cover; destroyed or replaced, it blasts 8 piercing bouncing bolts.', cd: 22, t: 'deploy', unit: 'plant', dk: 'volt.box', range: 7.33, rad: 0.45, hp: 2000,
@@ -270,12 +272,12 @@ const BRAWLERS = {
     hp: 2800, speed: 750, reload: 2.3,
     atk: {
       name: 'Long Shot', text: 'A single bullet: 360 damage up close, rising to 1800 over the last 15% of its range.',
-      t: 'shot', dmg: 1800, ramp: [0.2, 1, 0, 0.85], range: 10, spd: 13.33, r: 0.6, chg: 0.1765,
+      t: 'shot', dmg: 1800, ramp: [0.2, 1, 0, 0.85], range: 10, spd: 13.33, r: 0.51, chg: 0.1765,
     },
     sup: {
       name: 'Pop-Up', text: 'Leaps away for 2 seconds, untouchable, dropping 4 grenades where she took off.',
       t: 'leap', range: 8.67, T: 2, away: true,
-      then: [{ t: 'lob', at: 'self', n: 4, ring: 0.9, T: 0.5, fuse: 0.8, dmg: 900, blast: 2, r: 0.2, breaks: true }],
+      then: [{ t: 'lob', at: 'self', n: 4, ring: 0.9, T: 0.5, fuse: 0.8, dmg: 900, blast: 2, r: 0.2, breaks: true, schg: 0.2025 }],
     },
     gadgets: [
       { name: 'Back Off', text: 'Only with an enemy within 7 tiles: fires at the nearest one, knocking them back.', cd: 18, t: 'shot', seek: true, needTarget: true, dmg: 90, range: 7, spd: 15, r: 0.15, kb: 2.5 },
@@ -296,7 +298,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Gale Wall', text: 'A 4-tile wide gust that passes through walls and carries enemies away (up to 8.33 tiles).',
-      t: 'shot', dmg: 800, range: 10, spd: 16.67, r: 0.3, wave: { n: 9, width: 3.4 }, pierce: true, thru: true, carry: 8.33,
+      t: 'shot', dmg: 800, range: 10, spd: 16.67, r: 0.3, wave: { n: 9, width: 3.4 }, pierce: true, thru: true, carry: 8.33, schg: 0.1245,
     },
     gadgets: [
       { name: 'Whirlwind', text: 'A twister, 2 tiles round, that shoves enemies away for 5 seconds.', cd: 21, t: 'area', at: 'aim', range: 6, r: 2, T: 5, push: 3 },
@@ -316,7 +318,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Soul Swarm', text: 'A 2.67-tile wide swarm of bats that flies through walls; each enemy brawler it hits heals Shade for the full damage.',
-      t: 'shot', dmg: 900, range: 10, spd: 10, r: 0.92, pierce: true, thru: true, steal: 1, stealFull: true,
+      t: 'shot', dmg: 900, range: 10, spd: 10, r: 0.92, pierce: true, thru: true, steal: 1, stealFull: true, schg: 0.3015,
     },
     gadgets: [
       { name: 'Whirl', text: 'Spins his shovel, hitting every enemy within 2.67 tiles for 1000.', cd: 18, t: 'pulse', r: 2.67, dmg: 1000 },
@@ -377,7 +379,7 @@ const BRAWLERS = {
     },
     sup: {
       name: 'Briar Patch', text: 'Lobs a spike field that burns 400 a second and slows enemies.',
-      t: 'lob', T: 1.0, range: 7.67, r: 0.3, dmg: 0, area: { r: 2.67, T: 4.5, dps: 400, slow: 0.53 },
+      t: 'lob', T: 1.0, range: 7.67, r: 0.3, dmg: 0, area: { r: 2.67, T: 4.5, dps: 400, slow: 0.53 }, schg: 0.125,
     },
     gadgets: [
       { name: 'Pincushion', text: 'Fires a row of 5 needles: 300 damage up close, 500 at full range.', cd: 17, t: 'shot', lanes: { n: 5, width: 1.6 }, dmg: 500, ramp: [0.6, 1], range: 7.67, spd: 10.87, r: 0.165, pk: 'thorn.spike' },
