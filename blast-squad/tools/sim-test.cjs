@@ -1352,6 +1352,19 @@ function modeRules() {
       stepN(sim, 8);
       check(hp1 === 1e6 && 1e6 - e.hp === Math.round(2200 * LM) && e.y < 10, `Big Barrel bursts 1.7 s after the throw and knocks back (${hp1 === 1e6}, ${1e6 - e.hp}, y ${e.y.toFixed(2)})`);
     }
+    { // a super that hits charges the next one (Soul Swarm 30.15% per brawler, as on the wiki); the button is
+      // empty the moment it is used
+      const sim = mkSim('test', 'zz_wall', ['shade', 'dax', 'nova'], { teams: [0, 1, 1], star: -1 });
+      const [b, a, c] = sim.brawlers;
+      for (const o of [a, c]) { unshield(o); o.hp = o.maxHp = 1e6; }
+      place(sim, b, 10.5, 13.5); place(sim, a, 10.5, 9.0); place(sim, c, 11.2, 8.0);
+      b.sup = 1; b.supReady = true;
+      fire(sim, 0, ACT.SUPER, -Math.PI / 2, 1);
+      stepN(sim, 1);
+      const empty = !b.supReady && b.sup < 0.01;
+      stepN(sim, 40);
+      check(empty && Math.abs(b.sup - 2 * 0.3015) < 0.01 && !b.supReady, `Soul Swarm empties the super, then each brawler it hits gives 30% back (${b.sup.toFixed(3)})`);
+    }
     { // tanks charge their super when hit by enemies; others don't
       const sim = mkSim('test', 'zz_wall', ['brick', 'dax', 'nova'], { teams: [0, 1, 0], star: -1 });
       const [t, e, n] = sim.brawlers;

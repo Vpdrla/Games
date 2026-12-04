@@ -8,6 +8,9 @@
 
 // How far an attack reaches right now: a charged dash attack (Shade's lunge, after s.long.T without
 // attacking) becomes the long one, so its aim, auto-aim and indicator all reach s.long.dist.
+// Super charge a hit on an enemy brawler gives: chg for the main attack, schg for the super (in the original
+// some supers charge the next one: land them well and the super comes round sooner). Gadgets give none.
+function chgOf(s, act) { return act === ACT.ATTACK ? s.chg || 0 : act === ACT.SUPER ? s.schg || 0 : 0; }
 function atkLong(b, s, t) { return !!(s && s.long) && t - b.atkT >= s.long.T - ((b.kit && b.kit.pass && b.kit.pass.dashCharge) || 0); }
 function atkReach(b, s, t) { return s ? (atkLong(b, s, t) ? s.long.dist : s.range || s.dist || 0) : 0; }
 
@@ -493,7 +496,7 @@ class Sim {
     const tw = rayHit(m, b.x, b.y, ex, ey, TF_SHOT, this._ray);
     const wtx = this._ray.tx, wty = this._ray.ty;
     const tEnd = tw < 0 ? 1 : tw;
-    const dmg = s.dmg * mul, chg = act === ACT.ATTACK ? s.chg || 0 : 0, w = s.w || 0.25;
+    const dmg = s.dmg * mul, chg = chgOf(s, act), w = s.w || 0.25;
     let mask = 0, first = null, ft = 2, len = s.range * tEnd;
     for (let i = 0; i < B.length; i++) {
       const e = B[i];
@@ -551,7 +554,7 @@ class Sim {
   }
 
   doArc(b, s, act, ang, mul) {
-    const B = this.brawlers, dmg = s.dmg * mul, chg = act === ACT.ATTACK ? s.chg || 0 : 0;
+    const B = this.brawlers, dmg = s.dmg * mul, chg = chgOf(s, act);
     for (let i = 0; i < B.length; i++) {
       const e = B[i];
       if (!this.hittable(e) || e.team === b.team) continue;
@@ -597,7 +600,7 @@ class Sim {
     }
     b.dashT -= SIM_DT;
     if (s && (s.dmg || s.throwBack)) {
-      const B = this.brawlers, w = s.w || 0.4, chg = b.dashAct === ACT.ATTACK ? s.chg || 0 : 0;
+      const B = this.brawlers, w = s.w || 0.4, chg = chgOf(s, b.dashAct);
       for (let i = 0; i < B.length; i++) {
         const e = B[i];
         if (!this.hittable(e) || e.team === b.team || ((b.dashHit >> e.slot) & 1)) continue;
@@ -653,7 +656,7 @@ class Sim {
     b.x = o.x; b.y = o.y;
     if (!s) return; // jump pad
     if (s.breaks) this.breakCircle(b.x, b.y, s.r || 1, b.slot, b.jumpAct);
-    if (s.dmg) this.blast(b.slot, b.team, b.jumpAct, b.x, b.y, s.r || 1, s.dmg * b.jumpMul, s, 0, 0);
+    if (s.dmg) this.blast(b.slot, b.team, b.jumpAct, b.x, b.y, s.r || 1, s.dmg * b.jumpMul, s, 0, chgOf(s, b.jumpAct));
     if (s.heal) this.heal(b, s.heal * LEVEL_MULT(b.lvl), b.slot, b.jumpAct);
     if (s.onLand) this.exec(b, s.onLand, b.jumpAct, b.face, 0, b.jumpMul);
   }
@@ -1308,7 +1311,7 @@ class Sim {
 
   shotHit(s, e) {
     const sp = s.s;
-    let dmg = s.dmg, crit = s.sup ? 1 : 0, chg = sp.chg || 0;
+    let dmg = s.dmg, crit = s.sup ? 1 : 0, chg = s.act === ACT.SUPER ? sp.schg || 0 : sp.chg || 0;
     const k = clamp(s.tot / (sp.range || s.range || 1), 0, 1);
     if (sp.ramp) {
       // [mulA, mulB, kA, kB]: mulA up to kA of the range, mulB from kB on, a straight line between
@@ -1321,7 +1324,7 @@ class Sim {
     if (s.amb) dmg += s.amb * k; // Ambush: more the further it flew
     if (s.wallBnc > 0 && sp.bounceDmg) dmg += sp.bounceDmg * s.mul; // Super Bouncy
     const isB = e.kind === K.BRAWLER;
-    const dealt = this.hurt(e, dmg, s.owner, s.act, crit, isB && (s.act === ACT.ATTACK || sp.gchg) ? chg : 0);
+    const dealt = this.hurt(e, dmg, s.owner, s.act, crit, isB && (s.act === ACT.ATTACK || s.act === ACT.SUPER || sp.gchg) ? chg : 0);
     if (isB) this.applyMods(e, sp, s.owner, s.act, s.vx, s.vy, s.stun);
     // carry: the gust takes them along to where it ends, up to that many tiles (Gale's super)
     if (isB && sp.carry) this.knock(e, s.vx, s.vy, Math.min(sp.carry, Math.max(1, s.range - s.trav)), s.owner, s.act, sp.wallStun);
@@ -1361,7 +1364,7 @@ class Sim {
     // the one or two spikes pointing at them do); else around the shot's heading, sparing its targets.
     const x = wall ? s.x - s.vx * 0.15 : s.x, y = wall ? s.y - s.vy * 0.15 : s.y;
     if (sp.blast) { // the ball itself bursts: one spike's damage within blast tiles (not again to whoever it hit)
-      const B = this.brawlers, dmg = sp.dmg * s.mul, chg = s.act === ACT.ATTACK ? sp.chg || 0 : 0;
+      const B = this.brawlers, dmg = sp.dmg * s.mul, chg = chgOf(sp, s.act);
       for (let i = 0; i < B.length; i++) {
         const e = B[i];
         if (!this.hittable(e) || e.team === s.team || ((s.hitMask >> e.slot) & 1)) continue;
@@ -1388,7 +1391,7 @@ class Sim {
     s.y = s.y0 + (L.ty - s.y0) * k;
     s.trav = s.range * k;
     if (k < 1 || L.t < L.fuse - 1e-6) return;
-    const sp = s.s, chg = s.act === ACT.ATTACK ? sp.chg || 0 : 0;
+    const sp = s.s, chg = chgOf(sp, s.act);
     if (sp.breaks) this.breakCircle(s.x, s.y, sp.blast || 1, s.owner, s.act);
     if (sp.blast && (s.dmg > 0 || sp.kb || s.stun)) this.blast(s.owner, s.team, s.act, s.x, s.y, sp.blast, s.dmg, sp, s.stun, chg);
     if (sp.area) this.spawnArea(s.owner, s.team, sp.area, s.act, s.x, s.y, s.mul, s.xslow, chg);
@@ -1467,7 +1470,7 @@ class Sim {
       return true;
     };
     if (a.dmg > 0) {
-      const chg = a.act === ACT.ATTACK ? a.chg : 0;
+      const chg = a.act === ACT.ATTACK || a.act === ACT.SUPER ? a.chg : 0;
       let stolen = 0;
       for (let i = 0; i < B.length; i++) {
         const e = B[i];
