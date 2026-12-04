@@ -704,7 +704,8 @@ function unitTests() {
       const D = A.BRAWLERS[k];
       for (const f of ['name', 'rarity', 'role', 'desc', 'hp', 'speed', 'reload']) check(D[f] != null, `${k}.${f}`);
       // the original's speeds since September 2026 (normal, fast, very fast) and its health / reload spans
-      check([750, 800, 855].includes(D.speed) && D.hp >= 2400 && D.hp <= 7000 && D.reload >= 0.7 && D.reload <= 2.5, `${k}: stats in range`);
+      // (reload floor 0.5: Brick's attacks are 40% faster than the original's 0.8 s)
+      check([750, 800, 855].includes(D.speed) && D.hp >= 2400 && D.hp <= 7000 && D.reload >= 0.5 && D.reload <= 2.5, `${k}: stats in range`);
       check(D.atk.text && D.sup.text && D.gadgets[0].text && D.stars[0].text, `${k}: UI texts`);
       check(D.atk.chg > 0 || (D.atk.split && D.atk.split.chg > 0), `${k}: main attack charges the super`);
       walk(D.atk, k + '.atk'); walk(D.sup, k + '.sup'); walk(D.gadgets[0], k + '.gad');
