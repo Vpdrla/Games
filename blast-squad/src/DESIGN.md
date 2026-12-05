@@ -359,8 +359,9 @@ m.onEnd = (result) => {}
 | Bots | `botProfile(rng, tro, mode) -> profile` (names, skill from trophies, traits, favourite brawlers) |
 | Friend matches | `friendlyCfg(opts) -> cfg` (no trophies) |
 
-Currencies: coins, power points (per brawler), gems, credits. Progression follows the original. Below
-1,000 total trophies, trophy gains are tripled and there is no trophy loss under 100 brawler trophies.
+Currencies: coins, power points (per brawler), gems, credits. Progression follows the original, except that
+every coin reward (road, pass, drops, login, shop gift) and the shop's gems-to-coins offer give twice the
+original-style amounts. Below 1,000 total trophies, trophy gains are tripled and there is no trophy loss under 100 brawler trophies.
 
 ## Roster (03-brawlers.js keys; our names, each copying one original brawler)
 
