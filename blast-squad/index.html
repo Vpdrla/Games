@@ -12335,31 +12335,31 @@ const Meta = (() => {
   // ---- Trophy Road (total trophies). Brawler unlocks plus resources; dense below 1,000 ----
   const R = (t, reward) => ({ t, reward });
   const ROAD = [
-    R(10, { type: 'brawler', bk: 'bramble' }), R(20, { type: 'coins', n: 100 }), R(30, { type: 'pp', n: 40 }),
-    R(45, { type: 'drop', rarity: 'rare' }), R(60, { type: 'brawler', bk: 'dax' }), R(80, { type: 'coins', n: 150 }),
+    R(10, { type: 'brawler', bk: 'bramble' }), R(20, { type: 'coins', n: 200 }), R(30, { type: 'pp', n: 40 }),
+    R(45, { type: 'drop', rarity: 'rare' }), R(60, { type: 'brawler', bk: 'dax' }), R(80, { type: 'coins', n: 300 }),
     R(100, { type: 'brawler', bk: 'brick' }), R(125, { type: 'pp', n: 60 }), R(150, { type: 'drop', rarity: 'super' }),
-    R(175, { type: 'coins', n: 200 }), R(200, { type: 'brawler', bk: 'pip' }), R(230, { type: 'gems', n: 10 }),
+    R(175, { type: 'coins', n: 400 }), R(200, { type: 'brawler', bk: 'pip' }), R(230, { type: 'gems', n: 10 }),
     R(260, { type: 'pp', n: 80 }), R(300, { type: 'brawler', bk: 'melody' }), R(340, { type: 'credits', n: 60 }),
-    R(380, { type: 'drop', rarity: 'super' }), R(420, { type: 'coins', n: 250 }), R(460, { type: 'brawler', bk: 'sizzle' }),
+    R(380, { type: 'drop', rarity: 'super' }), R(420, { type: 'coins', n: 500 }), R(460, { type: 'brawler', bk: 'sizzle' }),
     R(500, { type: 'pp', n: 120 }), R(540, { type: 'drop', rarity: 'epic' }), R(580, { type: 'brawler', bk: 'gizmo' }),
-    R(620, { type: 'coins', n: 300 }), R(660, { type: 'gems', n: 15 }), R(700, { type: 'brawler', bk: 'volt' }),
+    R(620, { type: 'coins', n: 600 }), R(660, { type: 'gems', n: 15 }), R(700, { type: 'brawler', bk: 'volt' }),
     R(740, { type: 'pp', n: 150 }), R(780, { type: 'credits', n: 100 }), R(820, { type: 'drop', rarity: 'epic' }),
-    R(860, { type: 'coins', n: 400 }), R(900, { type: 'pp', n: 200 }), R(950, { type: 'drop', rarity: 'mythic' }),
-    R(1000, { type: 'brawler', bk: 'hawk' }), R(1100, { type: 'coins', n: 500 }), R(1250, { type: 'brawler', bk: 'frost' }),
+    R(860, { type: 'coins', n: 800 }), R(900, { type: 'pp', n: 200 }), R(950, { type: 'drop', rarity: 'mythic' }),
+    R(1000, { type: 'brawler', bk: 'hawk' }), R(1100, { type: 'coins', n: 1000 }), R(1250, { type: 'brawler', bk: 'frost' }),
     R(1400, { type: 'pp', n: 300 }), R(1500, { type: 'drop', rarity: 'epic' }), R(1650, { type: 'brawler', bk: 'shade' }),
-    R(1800, { type: 'coins', n: 750 }), R(2000, { type: 'brawler', bk: 'zip' }), R(2250, { type: 'pp', n: 400 }),
+    R(1800, { type: 'coins', n: 1500 }), R(2000, { type: 'brawler', bk: 'zip' }), R(2250, { type: 'pp', n: 400 }),
     R(2500, { type: 'brawler', bk: 'specter' }), R(2750, { type: 'drop', rarity: 'legend' }), R(3000, { type: 'brawler', bk: 'thorn' }),
   ];
   for (let t = 3250; t <= 10000; t += 250) {
     const k = (t / 250) % 4;
-    ROAD.push(R(t, k === 0 ? { type: 'drop', rarity: 'mythic' } : k === 1 ? { type: 'coins', n: 1000 } : k === 2 ? { type: 'pp', n: 500 } : { type: 'credits', n: 200 }));
+    ROAD.push(R(t, k === 0 ? { type: 'drop', rarity: 'mythic' } : k === 1 ? { type: 'coins', n: 2000 } : k === 2 ? { type: 'pp', n: 500 } : { type: 'credits', n: 200 }));
   }
 
   // ---- free pass: 50 tiers, then a bonus drop every 1,000 XP ----
   const PASS_TIER_XP = 500;
   const PASS = [];
   const passCycle = [
-    { type: 'coins', n: 100 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: 'rare' }, { type: 'coins', n: 150 },
+    { type: 'coins', n: 200 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: 'rare' }, { type: 'coins', n: 300 },
     { type: 'credits', n: 40 }, { type: 'pp', n: 80 }, { type: 'gems', n: 10 }, { type: 'drop', rarity: 'super' },
   ];
   for (let i = 0; i < 50; i++) {
@@ -12374,11 +12374,11 @@ const Meta = (() => {
   // ---- drops: start rarity weights and rewards per final rarity ----
   const DROP_W = { rare: 50, super: 28, epic: 15, mythic: 5, legend: 2 };
   const DROP_REWARDS = {
-    rare: [[{ type: 'coins', n: 50 }, 40], [{ type: 'pp', n: 25 }, 40], [{ type: 'credits', n: 10 }, 20]],
-    super: [[{ type: 'coins', n: 100 }, 35], [{ type: 'pp', n: 50 }, 35], [{ type: 'credits', n: 30 }, 20], [{ type: 'gems', n: 3 }, 10]],
-    epic: [[{ type: 'coins', n: 250 }, 30], [{ type: 'pp', n: 120 }, 30], [{ type: 'credits', n: 80 }, 20], [{ type: 'gems', n: 8 }, 10], [{ type: 'brawler', max: 'super' }, 10]],
-    mythic: [[{ type: 'coins', n: 600 }, 25], [{ type: 'pp', n: 300 }, 25], [{ type: 'credits', n: 200 }, 20], [{ type: 'gems', n: 20 }, 10], [{ type: 'brawler', max: 'epic' }, 20]],
-    legend: [[{ type: 'coins', n: 1500 }, 20], [{ type: 'pp', n: 700 }, 20], [{ type: 'credits', n: 500 }, 15], [{ type: 'gems', n: 40 }, 10], [{ type: 'brawler', max: 'legend' }, 35]],
+    rare: [[{ type: 'coins', n: 100 }, 40], [{ type: 'pp', n: 25 }, 40], [{ type: 'credits', n: 10 }, 20]],
+    super: [[{ type: 'coins', n: 200 }, 35], [{ type: 'pp', n: 50 }, 35], [{ type: 'credits', n: 30 }, 20], [{ type: 'gems', n: 3 }, 10]],
+    epic: [[{ type: 'coins', n: 500 }, 30], [{ type: 'pp', n: 120 }, 30], [{ type: 'credits', n: 80 }, 20], [{ type: 'gems', n: 8 }, 10], [{ type: 'brawler', max: 'super' }, 10]],
+    mythic: [[{ type: 'coins', n: 1200 }, 25], [{ type: 'pp', n: 300 }, 25], [{ type: 'credits', n: 200 }, 20], [{ type: 'gems', n: 20 }, 10], [{ type: 'brawler', max: 'epic' }, 20]],
+    legend: [[{ type: 'coins', n: 3000 }, 20], [{ type: 'pp', n: 700 }, 20], [{ type: 'credits', n: 500 }, 15], [{ type: 'gems', n: 40 }, 10], [{ type: 'brawler', max: 'legend' }, 35]],
   };
   const DAILY_WIN_DROPS = 5; // the first wins of each day give a drop each
 
@@ -12418,8 +12418,8 @@ const Meta = (() => {
 
   // ---- daily login reward: one claim a day, a 7-day cycle that ends in an epic drop ----
   const LOGIN_REWARDS = [
-    { type: 'coins', n: 100 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: '' }, { type: 'gems', n: 5 },
-    { type: 'credits', n: 60 }, { type: 'coins', n: 300 }, { type: 'drop', rarity: 'epic' },
+    { type: 'coins', n: 200 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: '' }, { type: 'gems', n: 5 },
+    { type: 'credits', n: 60 }, { type: 'coins', n: 600 }, { type: 'drop', rarity: 'epic' },
   ];
   function loginState(now) {
     const L = S().login || (S().login = { last: '', n: 0 });
@@ -12615,12 +12615,12 @@ const Meta = (() => {
     const d = daily(now);
     const day = d.day;
     const h = hashStr(day);
-    const gifts = [{ type: 'coins', n: 100 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: 'rare' }];
+    const gifts = [{ type: 'coins', n: 200 }, { type: 'pp', n: 50 }, { type: 'drop', rarity: 'rare' }];
     const offers = [
       { id: 'gift', title: 'Daily gift', give: gifts[h % gifts.length], cost: null },
       { id: 'pp100', title: 'Power points', give: { type: 'pp', n: 100 }, cost: { coins: 200 } },
       { id: 'pp300', title: 'Power points', give: { type: 'pp', n: 300 }, cost: { coins: 540 } },
-      { id: 'coins500', title: 'Coins', give: { type: 'coins', n: 500 }, cost: { gems: 30 } },
+      { id: 'coins1000', title: 'Coins', give: { type: 'coins', n: 1000 }, cost: { gems: 30 } },
       { id: 'credits250', title: 'Credits', give: { type: 'credits', n: 250 }, cost: { gems: 40 } },
       { id: 'dropEpic', title: 'Epic drop', give: { type: 'drop', rarity: 'epic' }, cost: { gems: 25 } },
     ];

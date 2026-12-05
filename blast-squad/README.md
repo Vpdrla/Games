@@ -143,6 +143,8 @@ way.
 - **Starr-style drops.** Reward rolls that can upgrade in rarity, from the first 5 wins each
   day, the road and the pass.
 - **Daily quests and a shop** with daily offers.
+- **Coins pay double.** Every coin reward (road, pass, drops, login, shop gift) and the shop's
+  gems-to-coins offer (1,000 coins for 30 gems) give twice the usual amount.
 - **Daily login reward.** A 7-day cycle (coins, power points, a drop, gems, credits, coins, an
   epic drop), claimed from a pop-up or the **Daily** button.
 - **Bots' power levels follow their trophies**, not yours: 1-5 below 150 trophies, 6-9 up to
